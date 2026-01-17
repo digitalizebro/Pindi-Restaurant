@@ -1,25 +1,32 @@
-import { Phone, MapPin, Clock, Star, Wifi, Car, Accessibility, Wine, Coffee, UtensilsCrossed, Users, Heart, Flame, Beer, MessageCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Phone, MapPin, Clock, Star, Wifi, Car, Accessibility, Wine, Coffee, UtensilsCrossed, Users, Heart, Flame, Beer, MessageCircle, Menu, X } from 'lucide-react';
 
 function App() {
-  const features = [
-    { icon: Flame, title: "Fireplace", description: "Cozy ambiance" },
-    { icon: Beer, title: "Great Beer Selection", description: "Wide variety" },
-    { icon: Coffee, title: "Great Coffee", description: "Premium blends" },
-    { icon: Wine, title: "Great Wine List", description: "Curated selection" },
-    { icon: UtensilsCrossed, title: "Rooftop Seating", description: "Scenic views" },
-    { icon: Users, title: "Private Dining", description: "Special occasions" },
-  ];
+  const [scrolled, setScrolled] = useState<boolean>(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
-  const highlights = [
-    "Wheelchair Accessible",
-    "Free Wi-Fi",
-    "Family Friendly",
-    "LGBTQ+ Friendly",
-    "Halal Food",
-    "Vegan & Vegetarian Options",
-    "Kids Menu",
-    "Takeaway & Delivery",
-  ];
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToSection = (id: string) => {
+    setMobileMenuOpen(false);
+    const element = document.getElementById(id);
+    if (element) {
+      const offset = 80; // Account for fixed navbar
+      const elementPosition = element.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - offset;
+      
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      });
+    }
+  };
 
   const handleWhatsAppBooking = () => {
     window.open('https://wa.me/919818739131', '_blank');
@@ -33,42 +40,158 @@ function App() {
     window.open('https://maps.google.com/?q=16+Pandara+Rd+Pandara+Flats+Market+New+Delhi+Delhi+110003', '_blank');
   };
 
+  const features: Array<{icon: React.ElementType, title: string, description: string}> = [
+    { icon: Flame, title: "Fireplace", description: "Cozy ambiance" },
+    { icon: Beer, title: "Great Beer Selection", description: "Wide variety" },
+    { icon: Coffee, title: "Great Coffee", description: "Premium blends" },
+    { icon: Wine, title: "Great Wine List", description: "Curated selection" },
+    { icon: UtensilsCrossed, title: "Rooftop Seating", description: "Scenic views" },
+    { icon: Users, title: "Private Dining", description: "Special occasions" },
+  ];
+
+  const highlights: string[] = [
+    "Wheelchair Accessible",
+    "Free Wi-Fi",
+    "Family Friendly",
+    "LGBTQ+ Friendly",
+    "Halal Food",
+    "Vegan & Vegetarian Options",
+    "Kids Menu",
+    "Takeaway & Delivery",
+  ];
+
+  const navItems: Array<{label: string, id: string}> = [
+    { label: "Home", id: "home" },
+    { label: "Features", id: "features" },
+    { label: "Facilities", id: "facilities" },
+    { label: "Menu", id: "menu" },
+    { label: "Hours", id: "hours" },
+    { label: "Contact", id: "contact" },
+  ];
+
   return (
     <div className="min-h-screen bg-white">
+      {/* Navigation Bar */}
+      <nav className={`fixed w-full z-50 transition-all duration-300 ${
+        scrolled 
+          ? 'bg-white shadow-lg py-3' 
+          : 'bg-transparent py-5'
+      }`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            {/* Logo */}
+            <div className="flex items-center space-x-2">
+              <div className={`rounded-full p-2 transition-colors ${
+                scrolled ? 'bg-orange-600' : 'bg-white'
+              }`}>
+                <UtensilsCrossed className={`w-6 h-6 ${
+                  scrolled ? 'text-white' : 'text-orange-600'
+                }`} />
+              </div>
+              <span className={`text-xl font-bold ${
+                scrolled ? 'text-gray-900' : 'text-white'
+              }`}>
+                Pindi Restaurant
+              </span>
+            </div>
+
+            {/* Desktop Navigation */}
+            <div className="hidden md:flex items-center space-x-8">
+              {navItems.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => scrollToSection(item.id)}
+                  className={`font-medium transition-colors ${
+                    scrolled 
+                      ? 'text-gray-700 hover:text-orange-600' 
+                      : 'text-white hover:text-orange-200'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+              <button
+                onClick={handleWhatsAppBooking}
+                className="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-2 rounded-lg flex items-center gap-2 transition-all duration-200"
+              >
+                <MessageCircle className="w-4 h-4" />
+                Book Now
+              </button>
+            </div>
+
+            {/* Mobile Menu Button */}
+            <button
+              className="md:hidden"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              {mobileMenuOpen ? (
+                <X className={scrolled ? 'text-gray-900 w-6 h-6' : 'text-white w-6 h-6'} />
+              ) : (
+                <Menu className={scrolled ? 'text-gray-900 w-6 h-6' : 'text-white w-6 h-6'} />
+              )}
+            </button>
+          </div>
+
+          {/* Mobile Menu */}
+          {mobileMenuOpen && (
+            <div className="md:hidden absolute top-full left-0 right-0 bg-white shadow-lg rounded-b-lg">
+              <div className="px-4 py-3 space-y-3">
+                {navItems.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => scrollToSection(item.id)}
+                    className="block w-full text-left text-gray-700 hover:text-orange-600 font-medium py-2"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+                <button
+                  onClick={handleWhatsAppBooking}
+                  className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3 rounded-lg flex items-center justify-center gap-2"
+                >
+                  <MessageCircle className="w-5 h-5" />
+                  Book via WhatsApp
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </nav>
+
       {/* Hero Section */}
-      <header className="relative bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100 overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMzLjMxNCAwIDYgMi42ODYgNiA2cy0yLjY4NiA2LTYgNi02LTIuNjg2LTYtNiAyLjY4Ni02IDYtNiIgc3Ryb2tlPSIjRjk3MzE2IiBzdHJva2Utd2lkdGg9IjAuNSIgb3BhY2l0eT0iMC4xIi8+PC9nPjwvc3ZnPg==')] opacity-30"></div>
+      <header id="home" className="relative bg-gradient-to-br from-orange-600 via-amber-600 to-orange-700 overflow-hidden pt-20">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMzLjMxNCAwIDYgMi42ODYgNiA2cy0yLjY4NiA2LTYgNi02LTIuNjg2LTYtNiAyLjY4Ni02IDYtNiIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMSkiIHN0cm9rZS13aWR0aD0iMC41Ii8+PC9nPjwvc3ZnPg==')] opacity-20"></div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
           <div className="text-center">
             <div className="flex items-center justify-center mb-4">
-              <div className="bg-white rounded-full p-3 shadow-lg">
-                <UtensilsCrossed className="w-8 h-8 text-orange-600" />
+              <div className="bg-white rounded-full p-4 shadow-lg">
+                <UtensilsCrossed className="w-10 h-10 text-orange-600" />
               </div>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-4">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-4">
               Pindi Restaurant
-              <span className="block text-3xl sm:text-4xl lg:text-5xl mt-2 text-orange-600">Delhi</span>
+              <span className="block text-3xl sm:text-4xl lg:text-5xl mt-2 text-orange-100">Delhi</span>
             </h1>
 
-            <p className="text-xl sm:text-2xl text-gray-700 mb-6">
+            <p className="text-xl sm:text-2xl text-orange-100 mb-6">
               Classic North Indian Cuisine
             </p>
 
             <div className="flex items-center justify-center gap-4 mb-8 flex-wrap">
-              <div className="flex items-center bg-white px-4 py-2 rounded-full shadow-md">
-                <Star className="w-5 h-5 text-yellow-500 fill-yellow-500 mr-1" />
-                <span className="font-semibold text-gray-900">4.2</span>
-                <span className="text-gray-600 ml-1">(3,369 reviews)</span>
+              <div className="flex items-center bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full shadow-md">
+                <Star className="w-5 h-5 text-yellow-300 fill-yellow-300 mr-1" />
+                <span className="font-semibold text-white">4.2</span>
+                <span className="text-orange-100 ml-1">(3,369 reviews)</span>
               </div>
-              <div className="bg-white px-4 py-2 rounded-full shadow-md">
-                <span className="font-semibold text-gray-900">₹₹</span>
-                <span className="text-gray-600 ml-2">Moderate Pricing</span>
+              <div className="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full shadow-md">
+                <span className="font-semibold text-white">₹₹</span>
+                <span className="text-orange-100 ml-2">Moderate Pricing</span>
               </div>
             </div>
 
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-8">
+            <p className="text-lg text-orange-100 max-w-2xl mx-auto mb-8">
               Renowned for our extensive range of chicken dishes and authentic North Indian flavors. Experience fine dining in a cozy, welcoming atmosphere.
             </p>
 
@@ -82,7 +205,7 @@ function App() {
               </button>
               <button
                 onClick={handleCall}
-                className="bg-orange-600 hover:bg-orange-700 text-white font-semibold px-8 py-4 rounded-lg shadow-lg transition-all duration-200 transform hover:scale-105 flex items-center justify-center gap-2"
+                className="bg-white hover:bg-gray-100 text-orange-600 font-semibold px-8 py-4 rounded-lg shadow-lg transition-all duration-200 transform hover:scale-105 flex items-center justify-center gap-2"
               >
                 <Phone className="w-5 h-5" />
                 Call Now
@@ -93,7 +216,7 @@ function App() {
       </header>
 
       {/* Features Grid */}
-      <section className="py-16 bg-white">
+      <section id="features" className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-center text-gray-900 mb-12">
             Why Dine With Us
@@ -117,7 +240,7 @@ function App() {
       </section>
 
       {/* Highlights Section */}
-      <section className="py-16 bg-gray-50">
+      <section id="facilities" className="py-16 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-center text-gray-900 mb-12">
             Our Facilities
@@ -138,7 +261,7 @@ function App() {
       </section>
 
       {/* Service Options */}
-      <section className="py-16 bg-white">
+      <section id="menu" className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-center text-gray-900 mb-12">
             Dining Options
@@ -193,7 +316,7 @@ function App() {
       </section>
 
       {/* Hours & Location */}
-      <section className="py-16 bg-gray-50">
+      <section id="hours" className="py-16 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Hours */}
@@ -253,31 +376,33 @@ function App() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-16 bg-gradient-to-br from-orange-600 to-amber-600">
+      {/* Updated CTA Section */}
+      <section id="contact" className="py-20 bg-gradient-to-br from-orange-600 via-amber-600 to-orange-700">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-6">
-            Reserve Your Table Today
-          </h2>
-          <p className="text-xl text-orange-50 mb-8">
-            Experience authentic North Indian cuisine in a warm, welcoming atmosphere
-          </p>
+          <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 sm:p-12 shadow-2xl">
+            <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
+              Reserve Your Table Today
+            </h2>
+            <p className="text-xl text-orange-50 mb-8">
+              Experience authentic North Indian cuisine in a warm, welcoming atmosphere
+            </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button
-              onClick={handleWhatsAppBooking}
-              className="bg-white hover:bg-gray-100 text-orange-600 font-semibold px-8 py-4 rounded-lg shadow-lg transition-all duration-200 transform hover:scale-105 flex items-center justify-center gap-2"
-            >
-              <MessageCircle className="w-5 h-5" />
-              Book via WhatsApp
-            </button>
-            <button
-              onClick={handleCall}
-              className="bg-orange-800 hover:bg-orange-900 text-white font-semibold px-8 py-4 rounded-lg shadow-lg transition-all duration-200 transform hover:scale-105 flex items-center justify-center gap-2"
-            >
-              <Phone className="w-5 h-5" />
-              098187 39131
-            </button>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <button
+                onClick={handleWhatsAppBooking}
+                className="bg-green-600 hover:bg-green-700 text-white font-semibold px-8 py-4 rounded-lg shadow-lg transition-all duration-200 transform hover:scale-105 flex items-center justify-center gap-2"
+              >
+                <MessageCircle className="w-5 h-5" />
+                Book via WhatsApp
+              </button>
+              <button
+                onClick={handleCall}
+                className="bg-white hover:bg-gray-100 text-orange-600 font-semibold px-8 py-4 rounded-lg shadow-lg transition-all duration-200 transform hover:scale-105 flex items-center justify-center gap-2"
+              >
+                <Phone className="w-5 h-5" />
+                098187 39131
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -296,8 +421,22 @@ function App() {
             <div>
               <h3 className="text-xl font-bold mb-4">Quick Links</h3>
               <ul className="space-y-2 text-gray-400">
-                <li className="hover:text-white cursor-pointer transition-colors">Menu</li>
-                <li className="hover:text-white cursor-pointer transition-colors">Reservations</li>
+                <li>
+                  <button 
+                    onClick={() => scrollToSection('menu')}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    Menu
+                  </button>
+                </li>
+                <li>
+                  <button 
+                    onClick={() => scrollToSection('hours')}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    Reservations
+                  </button>
+                </li>
                 <li className="hover:text-white cursor-pointer transition-colors">Order Online</li>
                 <li className="hover:text-white cursor-pointer transition-colors">Catering</li>
               </ul>
